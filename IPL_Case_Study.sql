@@ -5,7 +5,7 @@ GROUP BY team
 ORDER BY Total_Spending DESC;
 
 --Find top 3 highest paid 'All Rounders' across all team
-SELECT * FROM IPLPlayers
+
 SELECT player, team, price_in_cr
 FROM IPLPlayers
 WHERE role= 'All-rounder'
