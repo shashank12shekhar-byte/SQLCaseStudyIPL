@@ -13,16 +13,17 @@ ORDER BY price_in_cr DESC
 LIMIT  3;
 
 --Find highest priced player in each team
-WITH CTE_MP AS(
-	SELECT team, 
-	MAX(price_in_cr) AS Max_Price
-	FROM IPLPlayers
-	GROUP BY team
+WITH TeamMax AS (
+    SELECT
+        player,
+        team,
+        price_in_cr,
+        MAX(price_in_cr) OVER (PARTITION BY team) AS max_price
+    FROM IPLPlayers
 )
-SELECT i.player, i.team, i.price_in_cr
-FROM IPLPlayers i
-JOIN CTE_MP c ON i.team=c.team
-WHERE i.price_in_cr= c.Max_Price
+SELECT player, team, price_in_cr
+FROM TeamMax
+WHERE price_in_cr = max_price;
 
 --Rank players by their price within each team and list the top 2 for every team
 
@@ -90,15 +91,27 @@ SELECT
 		WHERE type LIKE 'Overseas%') AS Average_Price;
 
 --Identify players who earn more than the average price of team;
+WITH TeamAvg AS (
+    SELECT
+        player,
+        team,
+        price_in_cr,
+        AVG(price_in_cr) OVER (PARTITION BY team) AS team_avg_price
+    FROM IPLPlayers
+)
 SELECT player, team, price_in_cr
-FROM IPLPLayers p
-WHERE price_in_cr> (SELECT AVG(price_in_cr)
-					FROM IPLPlayers
-					WHERE team= p.team)
+FROM TeamAvg
+WHERE price_in_cr > team_avg_price;
 
 --for each role, find the most expensive player and their price using a correlated subquery
+WITH RoleMax AS (
+    SELECT
+        player,
+        role,
+        price_in_cr,
+        MAX(price_in_cr) OVER (PARTITION BY role) AS role_max_price
+    FROM IPLPlayers
+)
 SELECT player, role, price_in_cr
-FROM IPLPlayers p
-WHERE price_in_cr= (SELECT MAX(price_in_cr)
-					FROM IPLPlayers
-					WHERE role= p.role);
+FROM RoleMax
+WHERE price_in_cr = role_max_price;
