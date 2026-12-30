@@ -63,19 +63,17 @@ FROM IPLPlayers;
 --Low: Price< 5cr
 --and find out the number of players in each bracket
 
-WITH CTE_BR AS(
-SELECT player, team, price_in_Cr,
-	CASE
-		WHEN price_in_cr > 15 THEN 'High'
-		WHEN price_in_Cr BETWEEN 5 AND 15 THEN 'Medium'
-		WHEN price_in_cr < 5 THEN 'Low'
-	END AS PriceCategory
+SELECT
+    team,
+    CASE
+        WHEN price_in_cr > 15 THEN 'High'
+        WHEN price_in_cr BETWEEN 5 AND 15 THEN 'Medium'
+        ELSE 'Low'
+    END AS PriceCategory,
+    COUNT(*) AS No_of_players
 FROM IPLPlayers
-) 
-SELECT team, PriceCategory, COUNT(*) AS No_of_players
-FROM CTE_BR
-GROUP BY Team, PriceCategory
-ORDER BY Team, PriceCategory;
+GROUP BY team, PriceCategory
+ORDER BY team, PriceCategory;
 
 --Find the average price of Indian players and compare it with Overseas players using a subquery;
 SELECT 
